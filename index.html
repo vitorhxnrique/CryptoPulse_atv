@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoPulse Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#000000] text-[#BDBDBD] min-h-screen p-6 md:p-10 font-sans selection:bg-[#4A4A4A] selection:text-[#000000]">
+
+    <header class="max-w-7xl mx-auto mb-12 border-b border-[#2A2A2A] pb-6">
+        <h1 class="text-3xl md:text-6xl font-black tracking-widest text-[#BDBDBD] uppercase">
+            CryptoPulse
+        </h1>
+        <br>
+        <h2 class="text-3xl md:text-3xl font-black tracking-widest text-[#BDBDBD] uppercase">
+            Cryptos In Real Time
+        </h2>
+        <p class="text-[#888888] mt-2 text-sm">Monitorando as 10 maiores criptomoedas em tempo real /// API: CoinGecko</p>
+    </header>
+
+    <main id="matrizDeExibicao" class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+    </main>
+
+    <script>
+        const API = 'https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=10&page=1';
+
+        async function EspectrosFinanceiros() {
+            try {
+                const ponteDeConexao = await fetch(API);
+                const extractInfo = await ponteDeConexao.json();
+                
+                const visual = document.getElementById('matrizDeExibicao');
+                
+                extractInfo.forEach(cryptoInd => {
+                    const tendenciaDeLucro = cryptoInd.price_change_percentage_24h > 0;
+                    
+                    const corDeFundo = tendenciaDeLucro ? 'bg-[#4A4A4A]' : 'bg-[#121212]';
+                    const corDaBorda = tendenciaDeLucro ? 'border-[#888888]' : 'border-[#2A2A2A]';
+                    const iconeSeta = tendenciaDeLucro ? '▲' : '▼';
+                    
+                    const cards = document.createElement('article');
+                    cards.className = `${corDeFundo} ${corDaBorda} border rounded-sm p-6 flex flex-col items-center justify-between shadow-2xl transition-all duration-500 hover:-translate-y-2`;
+                    
+                    cards.innerHTML = `
+                        <div class="flex flex-col items-center w-full">
+                            <img src="${cryptoInd.image}" alt="${cryptoInd.name}" class="w-14 h-14 mb-5 grayscale opacity-80 mix-blend-screen">
+                            
+                            <h2 class="text-xl font-bold tracking-widest text-[#BDBDBD] truncate w-full text-center">
+                                ${cryptoInd.symbol.toUpperCase()}
+                            </h2>
+                            <p class="text-xs text-[#888888] mb-4 uppercase tracking-widest">${cryptoInd.name}</p>
+                        </div>
+                        
+                        <div class="w-full text-center border-t border-[#2A2A2A] pt-4 mt-2">
+                            <p class="text-xl font-mono text-[#BDBDBD] font-semibold mb-2">
+                                $${cryptoInd.current_price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                            </p>
+                            
+                            <div class="inline-flex items-center gap-2 px-3 py-1 bg-[#000000] border border-[#2A2A2A] rounded-sm text-xs font-mono font-bold tracking-wide">
+                                <span>${iconeSeta}</span>
+                                <span>${Math.abs(cryptoInd.price_change_percentage_24h).toFixed(2)}%</span>
+                            </div>
+                        </div>
+                    `;
+                    
+                    visual.appendChild(cards);
+                });
+
+            } catch (APIFalha) {
+                console.error("Falha ao transferir dados:", APIFalha);
+                document.getElementById('matrizDeExibicao').innerHTML = `
+                    <div class="col-span-full text-center text-[#888888] border border-[#2A2A2A] p-10">
+                        <p>Erro ao consultar API.</p>
+                    </div>
+                `;
+            }
+        }
+
+        EspectrosFinanceiros();
+    </script>
+</body>
+</html>
